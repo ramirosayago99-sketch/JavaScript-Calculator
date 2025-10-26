@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Calculator</title>
+  <style>
+    body {
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    #calculator {
+      background: #1e293b;
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      display: grid;
+      grid-template-columns: repeat(4, 80px);
+      grid-template-rows: minmax(100px, auto) repeat(5, 80px);
+      gap: 10px;
+    }
+
+    #display {
+      grid-column: 1 / -1;
+      background: #0f172a;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 2rem;
+      padding: 0 10px;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    button {
+      font-size: 1.5rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #334155;
+      color: #fff;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #475569;
+    }
+
+    #clear {
+      background: #dc2626;
+      grid-column: span 2;
+    }
+
+    #equals {
+      background: #16a34a;
+      grid-column: span 2;
+    }
+
+    #add, #subtract, #multiply, #divide {
+      background: #2563eb;
+    }
+
+    #decimal {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div id="calculator">
+    <div id="display">0</div>
+
+    <button id="clear">AC</button>
+    <button id="divide">/</button>
+    <button id="multiply">*</button>
+
+    <button id="seven">7</button>
+    <button id="eight">8</button>
+    <button id="nine">9</button>
+    <button id="subtract">-</button>
+
+    <button id="four">4</button>
+    <button id="five">5</button>
+    <button id="six">6</button>
+    <button id="add">+</button>
+
+    <button id="one">1</button>
+    <button id="two">2</button>
+    <button id="three">3</button>
+
+    <button id="zero">0</button>
+    <button id="decimal">.</button>
+    <button id="equals">=</button>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const buttons = document.querySelectorAll('button');
+
+    let currentInput = '0';
+    let lastInput = '';
+    let evaluated = false;
+
+    function updateDisplay() {
+      display.textContent = currentInput;
+    }
+
+    function clearCalc() {
+      currentInput = '0';
+      lastInput = '';
+      evaluated = false;
+      updateDisplay();
+    }
+
+    function handleNumber(num) {
+      if (evaluated) {
+        currentInput = num;
+        evaluated = false;
+      } else if (currentInput === '0' && num !== '.') {
+        currentInput = num;
+      } else {
+        currentInput += num;
+      }
+      updateDisplay();
+    }
+
+    function handleOperator(op) {
+      if (evaluated) {
+        evaluated = false;
+      }
+      if (/([+\-*/])$/.test(currentInput)) {
+        if (op === '-' && !currentInput.endsWith('-')) {
+          currentInput += op;
+        } else {
+          currentInput = currentInput.replace(/[+\-*/]+$/, op);
+        }
+      } else {
+        currentInput += op;
+      }
+      updateDisplay();
+    }
+
+    function handleDecimal() {
+      const parts = currentInput.split(/[^0-9.]/);
+      const lastPart = parts[parts.length - 1];
+      if (!lastPart.includes('.')) {
+        currentInput += '.';
+      }
+      updateDisplay();
+    }
+
+    function handleEquals() {
+      try {
+        const result = eval(currentInput);
+        currentInput = String(parseFloat(result.toFixed(6)));
+        evaluated = true;
+        updateDisplay();
+      } catch (err) {
+        display.textContent = 'Error';
+        evaluated = true;
+      }
+    }
+
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        const id = button.id;
+
+        if (id === 'clear') return clearCalc();
+        if (id === 'equals') return handleEquals();
+        if (id === 'decimal') return handleDecimal();
+
+        const numbers = {
+          zero: '0', one: '1', two: '2', three: '3', four: '4',
+          five: '5', six: '6', seven: '7', eight: '8', nine: '9'
+        };
+        const operators = {
+          add: '+', subtract: '-', multiply: '*', divide: '/'
+        };
+
+        if (numbers[id]) return handleNumber(numbers[id]);
+        if (operators[id]) return handleOperator(operators[id]);
+      });
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
